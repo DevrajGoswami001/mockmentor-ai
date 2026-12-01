@@ -63,11 +63,24 @@ root-level Compose `.env` file before using non-local environments. In
 PostgreSQL password because it is included in `DATABASE_URL`.
 
 The Gemini key is only needed for question generation, answer evaluation,
-follow-up decisions, and report generation. Set `OPENAI_API_KEY` when using
-`WHISPER_PROVIDER=api`; local Whisper requires the optional
-`faster-whisper` package and model download. All tests run without either key.
+follow-up decisions, and report generation. Set `OPENAI_API_KEY` only when
+using `WHISPER_PROVIDER=api`; local Whisper uses faster-whisper from the backend
+requirements and downloads its configured model when needed. All tests run
+without either key.
 
 ### Local development
+
+On Windows, after the one-time setup below, start the backend and frontend
+together from the repository root:
+
+```powershell
+py backend\main.py
+```
+
+The runner reuses an existing MockMentor backend when available, otherwise
+starts one on an available port between `8001` and `8099`. It starts the
+frontend on `5174` or `5173`, points it at that backend, and stops only the
+processes it started when you press Ctrl+C.
 
 1. Install Python 3.11, Node.js 20, PostgreSQL, and ffmpeg/ffprobe.
 2. Create a database and configure `backend/.env` using
@@ -121,7 +134,7 @@ committed.
 | `GEMINI_MAX_RETRIES` | Additional transient-failure retries | `3` |
 | `GEMINI_RETRY_BACKOFF_SECONDS` | Initial retry delay | `0.5` |
 | `OPENAI_API_KEY` | OpenAI Whisper credential | empty |
-| `WHISPER_PROVIDER` | `api` or `local` transcription | `api` |
+| `WHISPER_PROVIDER` | `api` or `local` transcription | `local` |
 | `MAX_AUDIO_SIZE_MB` | Maximum audio file size | `25` |
 | `MAX_AUDIO_DURATION_SECONDS` | Maximum accepted recording length | `300` |
 | `MAX_UPLOAD_REQUEST_OVERHEAD_MB` | Multipart allowance above the audio cap | `1` |

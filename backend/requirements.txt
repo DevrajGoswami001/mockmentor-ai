@@ -1,0 +1,19 @@
+fastapi
+slowapi
+uvicorn[standard]
+sqlalchemy
+alembic
+psycopg2-binary
+pydantic-settings
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+google-generativeai
+pypdf
+python-docx
+openai
+faster-whisper
+# faster-whisper currently passes metadata_errors to av.open.
+av<19
+pytest
+httpx

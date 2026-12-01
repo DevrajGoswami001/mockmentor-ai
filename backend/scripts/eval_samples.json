@@ -1,0 +1,30 @@
+{
+  "role": "Backend Developer",
+  "level": "intermediate",
+  "samples": [
+    {
+      "question": "How do database transactions help maintain consistent data?",
+      "answer": "Transactions group related database operations so they commit or roll back together. For example, a bank transfer debits one account and credits another atomically, preventing only half of the transfer from being applied.",
+      "expected_key_points": ["Atomicity", "Commit and rollback"],
+      "my_score": 8
+    },
+    {
+      "question": "How would you prevent duplicate requests from creating duplicate records?",
+      "answer": "I would use an idempotency key and enforce a unique constraint in the database. The API can return the original result for a repeated key, while the database constraint protects against concurrent requests.",
+      "expected_key_points": ["Idempotency key", "Database uniqueness", "Concurrent requests"],
+      "my_score": 9
+    },
+    {
+      "question": "What is an index in a relational database?",
+      "answer": "It makes queries faster.",
+      "expected_key_points": ["Lookup structure", "Read/write trade-off"],
+      "my_score": 3
+    },
+    {
+      "question": "How should an API evolve without breaking existing clients?",
+      "answer": "We can add optional fields compatibly, avoid changing existing meanings, and deprecate old behavior with notice. If incompatible changes are necessary, version the API and maintain the previous version during migration.",
+      "expected_key_points": ["Backward compatibility", "Deprecation", "Versioning"],
+      "my_score": 8
+    }
+  ]
+}

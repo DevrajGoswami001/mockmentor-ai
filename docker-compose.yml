@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mockmentor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mockmentor-dev}
+      POSTGRES_DB: ${POSTGRES_DB:-mockmentor}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      APP_NAME: MockMentor AI
+      ENV: ${ENV:-dev}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mockmentor}:${POSTGRES_PASSWORD:-mockmentor-dev}@postgres:5432/${POSTGRES_DB:-mockmentor}
+      SECRET_KEY: ${SECRET_KEY:-development-only-change-me}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
+      GEMINI_MAX_RETRIES: ${GEMINI_MAX_RETRIES:-3}
+      GEMINI_RETRY_BACKOFF_SECONDS: ${GEMINI_RETRY_BACKOFF_SECONDS:-0.5}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      WHISPER_PROVIDER: ${WHISPER_PROVIDER:-api}
+      MAX_FOLLOWUPS_PER_QUESTION: ${MAX_FOLLOWUPS_PER_QUESTION:-1}
+      MAX_FOLLOWUPS_PER_SESSION: ${MAX_FOLLOWUPS_PER_SESSION:-3}
+      CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:5173","http://127.0.0.1:5173"]}'
+      AUDIO_DIR: /app/data/audio
+      MAX_AUDIO_SIZE_MB: ${MAX_AUDIO_SIZE_MB:-25}
+      MAX_AUDIO_DURATION_SECONDS: ${MAX_AUDIO_DURATION_SECONDS:-300}
+      FFMPEG_TIMEOUT_SECONDS: ${FFMPEG_TIMEOUT_SECONDS:-60}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-5/minute}
+      TRANSCRIBE_RATE_LIMIT: ${TRANSCRIBE_RATE_LIMIT:-10/minute}
+      ANSWER_RATE_LIMIT: ${ANSWER_RATE_LIMIT:-20/minute}
+      MAX_UPLOAD_REQUEST_OVERHEAD_MB: ${MAX_UPLOAD_REQUEST_OVERHEAD_MB:-1}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api/v1}
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

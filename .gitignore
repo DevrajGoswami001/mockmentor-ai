@@ -1,0 +1,28 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+backend/data/
+*.db
+dist/
+.venv/
+venv/
+build/
+.pytest_cache/
+.coverage
+*.egg-info/
+.DS_Store
+
+# env variants (keep the example file)
+.env.*
+!.env.example
+*.sqlite3
+*.log
+# audio recordings
+*.wav
+*.webm
+*.mp3
+*.m4a
+# editors
+.vscode/
+.idea/
